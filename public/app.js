@@ -454,7 +454,8 @@ function armSilence(fast = false) {
   clearSilence();
   if (!state.callActive || !["talking", "confirming"].includes(state.phase)) return;
   if (!state.live && !keylessVoice() && !fast) return; // scripted demo: only when simulated
-  const first = fast ? 1500 : SILENCE_FIRST_MS, end = fast ? 4000 : SILENCE_END_MS;
+  // Give a new caller longer after the greeting before asking "Are you there?".
+  const first = fast ? 1500 : state.m && state.m.turns === 0 ? 15000 : SILENCE_FIRST_MS, end = fast ? 4000 : SILENCE_END_MS;
   state.timers.silence1 = setTimeout(async () => {
     const lang = state.callerLang || "hi-IN";
     const text = await phrase("areYouThere", lang);

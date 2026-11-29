@@ -20,6 +20,7 @@ const STT_MODEL = process.env.STT_MODEL || "saaras:v3";
 const TTS_MODEL = process.env.TTS_MODEL || "bulbul:v3";
 const TTS_SPEAKER = process.env.TTS_SPEAKER || "ishita";
 const LLM_MODEL = process.env.LLM_MODEL || "sarvam-105b";
+const TRANSLATE_MODEL = process.env.TRANSLATE_MODEL || "sarvam-translate:v1";
 const TIMEOUT_MS = 20000;
 const PER_IP_LIMIT = Number(process.env.PER_IP_LIMIT || 150); // AI requests per IP per 10 minutes
 const DAILY_LIMIT = Number(process.env.DAILY_LIMIT || 3000);  // AI requests per day, all users
@@ -112,7 +113,9 @@ app.post("/api/translate", limiter, async (req, res) => {
   if (!text || !target) return res.status(400).json({ error: "text and target required" });
   if (source === target) return res.json({ text });
   try {
-    const mayura = MAYURA.has(target) && (source === "auto" || MAYURA.has(source));
+    // sarvam-translate:v1 (formal) by default: Mayura's colloquial mode mixed in English words
+    // and mistranslated everyday phrases in testing. Mayura is still used for auto-detect.
+    const mayura = TRANSLATE_MODEL === "mayura:v1" ? MAYURA.has(target) && (source === "auto" || MAYURA.has(source)) : source === "auto";
     const body = {
       input: String(text).slice(0, mayura ? 1000 : 2000),
       source_language_code: source || "auto",
@@ -120,7 +123,7 @@ app.post("/api/translate", limiter, async (req, res) => {
       model: mayura ? "mayura:v1" : "sarvam-translate:v1",
       numerals_format: "international",
     };
-    if (mayura) body.mode = "modern-colloquial";
+    if (mayura) body.mode = "formal";
     const out = await sarvam("/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -242,13 +245,25 @@ app.post("/api/extract", limiter, async (req, res) => {
     });
     const content = out.choices?.[0]?.message?.content || "{}";
     const parsed = JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1));
-    const fields = { ...rules, ...(parsed.fields || {}) };
+    // The model sometimes returns a bare string or an empty object for a field:
+    // normalise each one and fall back to the rule-based value.
+    const fields = { ...rules };
+    const llmFields = parsed.fields && typeof parsed.fields === "object" && !Array.isArray(parsed.fields) ? parsed.fields : {};
+    for (const [k, raw] of Object.entries(llmFields)) {
+      if (!["name", "phone", "consumer", "area", "issue", "since"].includes(k)) continue;
+      const obj = typeof raw === "string" ? { value: raw } : raw && typeof raw === "object" ? raw : null;
+      const value = obj && String(obj.value ?? "").trim();
+      if (!value) continue;
+      fields[k] = { value, native: obj.native ? String(obj.native) : null, quote: obj.quote ? String(obj.quote) : "", confident: obj.confident !== false };
+    }
     if (fields.issue && !ISSUES.includes(fields.issue.value)) fields.issue.value = "Other";
     // Never accept a number the caller did not actually say.
     const said = toAsciiDigits(`${original} ${english}`).replace(/[^0-9A-Za-z]/g, "").toUpperCase();
     for (const k of ["phone", "consumer"]) {
       const v = fields[k] && String(fields[k].value || "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
-      if (fields[k] && (!v || !said.includes(v.slice(-6)))) delete fields[k];
+      const digits = (v || "").replace(/\D/g, "");
+      const shapeOk = k === "phone" ? digits.length === 10 : digits.length >= 4;
+      if (fields[k] && (!shapeOk || !said.includes(v.slice(-6)))) delete fields[k];
     }
     if (fields.phone) {
       const d = String(fields.phone.value).replace(/\D/g, "").slice(-10);
