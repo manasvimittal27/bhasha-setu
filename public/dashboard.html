@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bhasha Setu · Impact dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E" />
+  <style>
+    .dash { max-width: 1180px; margin: 0 auto; padding: 24px 20px 40px; }
+    .dash h2 { font-size: 22px; margin-bottom: 4px; }
+    .dash .lead { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .kpi { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+    .kpi .label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .value { font-size: 34px; font-weight: 800; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+    .kpi .target { font-size: 12px; color: var(--muted); }
+    .kpi .bar { height: 6px; background: var(--bg); border-radius: 3px; margin-top: 8px; position: relative; overflow: visible; }
+    .kpi .bar > i { display: block; height: 100%; border-radius: 3px; background: var(--brand); }
+    .kpi .bar > b { position: absolute; top: -4px; width: 2px; height: 14px; background: var(--ink); }
+    .kpi.good .value { color: var(--green); } .kpi.warn .value { color: var(--yellow); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+    .panel h3 { font-size: 15px; margin-bottom: 12px; }
+    .lang-row2 { display: grid; grid-template-columns: 150px 1fr 40px; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+    .lang-row2 .track { height: 12px; background: var(--bg); border-radius: 6px; overflow: hidden; }
+    .lang-row2 .track i { display: block; height: 100%; background: var(--brand); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 700; font-size: 12px; }
+    .ok { color: var(--green); font-weight: 700; } .no { color: var(--yellow); font-weight: 700; }
+    .note2 { font-size: 12px; color: var(--muted); margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">भा</div>
+      <div><h1>Bhasha Setu</h1><p>Impact dashboard</p></div>
+    </div>
+    <span class="badge" id="updated">Live · updates every 5 s</span>
+    <div class="controls"><a class="btn" href="/">← Agent console</a></div>
+  </header>
+  <main class="dash">
+    <h2>Are callers in every language getting their complaint registered?</h2>
+    <p class="lead">Measured from every call on this server, against the pilot targets. Anonymous: no names or phone numbers are stored.</p>
+    <div class="kpis">
+      <div class="kpi" id="k-reg"><div class="label">Calls ending with a registered complaint</div><div class="value">–</div><div class="target">Target ≥ 80%</div><div class="bar"><i></i><b style="left:80%"></b></div></div>
+      <div class="kpi" id="k-calls"><div class="label">Calls handled</div><div class="value">–</div><div class="target" id="k-calls-sub">&nbsp;</div></div>
+      <div class="kpi" id="k-time"><div class="label">Average call time (registered)</div><div class="value">–</div><div class="target">Lower is better; target −30% vs baseline</div></div>
+      <div class="kpi" id="k-confirm"><div class="label">Details correct at first read-back</div><div class="value">–</div><div class="target">Target ≥ 95%</div><div class="bar"><i></i><b style="left:95%"></b></div></div>
+      <div class="kpi" id="k-recover"><div class="label">Noise / unclear problems recovered</div><div class="value">–</div><div class="target" id="k-recover-sub">&nbsp;</div></div>
+      <div class="kpi" id="k-urgent"><div class="label">High-priority cases flagged</div><div class="value">–</div><div class="target">Sewage, health risk, 3+ days without water</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Languages served</h3><div id="langs"><p class="muted small">No calls yet. Make a call from the agent console.</p></div></div>
+      <div class="panel"><h3>Recent calls</h3>
+        <table><thead><tr><th>When</th><th>Language</th><th>Time</th><th>Result</th></tr></thead><tbody id="recent"></tbody></table>
+      </div>
+    </div>
+    <p class="note2">Pilot plan: 3 months on one Bengaluru helpline, compared with a 2-week baseline of calls in languages the helpline does not support. Metrics here are computed live from the prototype's own calls (demo, try-it-yourself and live).</p>
+  </main>
+  <script src="phrases.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const name = (k) => (LANGS[k] ? LANGS[k] : k);
+    const mmss = (s) => `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
+    function kpi(id, value, pct, goodAt) {
+      const el = $(id); el.querySelector(".value").textContent = value;
+      if (pct != null) { const bar = el.querySelector(".bar > i"); if (bar) bar.style.width = Math.min(100, pct) + "%"; el.className = "kpi " + (pct >= goodAt ? "good" : "warn"); }
+    }
+    async function load() {
+      try {
+        const s = await (await fetch("/api/stats")).json();
+        const has = s.calls > 0;
+        kpi("k-reg", has ? s.registeredPct + "%" : "–", has ? s.registeredPct : null, 80);
+        kpi("k-calls", s.calls);
+        $("k-calls-sub").textContent = `${s.registered} registered · ${s.remoteCalls} from a phone`;
+        kpi("k-time", s.registered ? mmss(s.avgDurationRegisteredSec) : "–");
+        kpi("k-confirm", s.registered ? s.firstTimeConfirmPct + "%" : "–", s.registered ? s.firstTimeConfirmPct : null, 95);
+        kpi("k-recover", s.failures ? s.recoveredPct + "%" : "–");
+        $("k-recover-sub").textContent = `${s.recovered} of ${s.failures} problems recovered in the same call`;
+        kpi("k-urgent", s.urgent);
+        const entries = Object.entries(s.languages).sort((a, b) => b[1] - a[1]);
+        const max = Math.max(1, ...entries.map((e) => e[1]));
+        $("langs").innerHTML = entries.length ? entries.map(([k, v]) =>
+          `<div class="lang-row2"><span>${name(k)}</span><span class="track"><i style="width:${(v / max) * 100}%"></i></span><b>${v}</b></div>`).join("")
+          : `<p class="muted small">No calls yet. Make a call from the agent console.</p>`;
+        $("recent").innerHTML = s.recent.map((c) => `<tr><td>${new Date(c.at).toLocaleTimeString()}</td><td>${c.dialect ? c.dialect + " → Hindi" : name(c.callerLang)}${c.remote ? " 📱" : ""}</td><td>${mmss(c.durationSec)}</td><td class="${c.registered ? "ok" : "no"}">${c.registered ? "Registered" + (c.urgent ? " ⚠" : "") : "Draft"}</td></tr>`).join("")
+          || `<tr><td colspan="4" class="muted">No calls yet.</td></tr>`;
+        $("updated").textContent = "Live · updated " + new Date().toLocaleTimeString();
+      } catch { $("updated").textContent = "Could not load stats"; }
+    }
+    load(); setInterval(load, 5000);
+  </script>
+</body>
+</html>

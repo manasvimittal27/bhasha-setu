@@ -4,12 +4,15 @@
   "description": "Live voice translator for Indian helpline calls (voice-first prototype)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "gen-audio": "node scripts/gen-demo-audio.js"
   },
   "license": "MIT",
   "dependencies": {
     "express": "^4.22.3",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.1"
   },
   "engines": {
     "node": ">=18"

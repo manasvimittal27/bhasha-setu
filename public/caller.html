@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#0f1222" />
+  <title>Bhasha Setu · Helpline call</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%99%3C/text%3E%3C/svg%3E" />
+</head>
+<body class="caller-page">
+  <div id="joinScreen" class="join">
+    <div class="logo big">भा</div>
+    <h1>BWSSB Helpline 1916</h1>
+    <p>Speak in your own language. The helpline will understand you.</p>
+    <p class="native">ନିଜ ଭାଷାରେ କୁହନ୍ତୁ · अपनी भाषा में बोलिए · ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ</p>
+    <button id="joinBtn" class="btn primary huge">📞 Join call</button>
+    <p id="joinMsg" class="muted small"></p>
+  </div>
+
+  <div id="callScreen" class="phone solo" hidden>
+    <div class="phone-top">
+      <span>📞 BWSSB Helpline 1916</span>
+      <span id="callState">Connected</span>
+    </div>
+    <div class="lang-row">
+      <span class="muted small">Language</span>
+      <span id="langBadge" class="lang-badge">Auto-detect</span>
+    </div>
+    <div id="langChips" class="lang-chips"></div>
+    <div id="feed" class="feed"><p class="empty">Waiting for the helpline…</p></div>
+    <div class="meter"><div id="meter"></div></div>
+    <button id="speakBtn" class="speak" disabled>
+      <span class="mic">🎙</span><span id="speakLabel">Hold to speak</span>
+    </button>
+    <p id="hint" class="hint">Speak in any language</p>
+  </div>
+
+  <script src="phrases.js"></script>
+  <script src="recorder.js"></script>
+  <script src="caller.js"></script>
+</body>
+</html>

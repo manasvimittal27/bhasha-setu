@@ -9,6 +9,7 @@ const SCENARIOS = [
     callerLang: "od-IN",
     agentLang: "kn-IN",
     dialect: null,
+    demoId: "BWS-2026-104233",
     turns: [
       {
         orig: "ନମସ୍କାର, ତିନି ଦିନ ହେଲା ଆମ ଘରେ ପାଣି ଆସୁନି।",
@@ -18,6 +19,7 @@ const SCENARIOS = [
           issue: { value: "No water", quote: "ପାଣି ଆସୁନି", confident: true },
           since: { value: "3 days", native: "ତିନି ଦିନ", quote: "ତିନି ଦିନ ହେଲା", confident: true },
         },
+        urgency: { level: "High", reason: "No water for 3+ days" },
       },
       {
         orig: "ମୋ ନାଁ ରମେଶ ବେହେରା। ବୋମ୍ମନହଲ୍ଲି, ଗଣେଶ ମନ୍ଦିର ପାଖରେ ରହୁଛି।",
@@ -50,6 +52,7 @@ const SCENARIOS = [
     callerLang: "hi-IN",
     agentLang: "hi-IN",
     dialect: null,
+    demoId: "BWS-2026-104871",
     noisyFirstTurn: true,
     turns: [
       {
@@ -89,6 +92,7 @@ const SCENARIOS = [
     callerLang: "hi-IN",
     agentLang: "hi-IN",
     dialect: "Bhojpuri",
+    demoId: "BWS-2026-105102",
     turns: [
       {
         orig: "हमार पानी के बिल एह महीना तीन हजार आ गइल बा, पहिले तीन सौ आवत रहे।",

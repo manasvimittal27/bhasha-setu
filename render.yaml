@@ -1,0 +1,15 @@
+# One-click deploy on Render (https://render.com): New > Blueprint > pick this repo.
+# Set SARVAM_API_KEY in the Render dashboard (it is never stored in the repo).
+services:
+  - type: web
+    name: bhasha-setu
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/status
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: PER_IP_LIMIT
+        value: "150"
+      - key: DAILY_LIMIT
+        value: "3000"

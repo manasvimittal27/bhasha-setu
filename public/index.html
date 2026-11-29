@@ -17,9 +17,16 @@
       </div>
     </div>
     <span id="modeBadge" class="badge">Checking…</span>
+    <a class="dash-link" href="dashboard.html" target="_blank">📊 Impact dashboard ↗</a>
     <div class="controls">
       <label class="ctl" id="scenarioWrap">Demo call
         <select id="scenario"></select>
+      </label>
+      <label class="ctl">Caller on
+        <select id="callerOn">
+          <option value="screen">This screen</option>
+          <option value="phone">A phone (scan QR)</option>
+        </select>
       </label>
       <label class="ctl">Agent language
         <select id="agentLang">
@@ -43,6 +50,20 @@
   </header>
   <div id="toast" class="toast" hidden></div>
 
+  <!-- QR modal for phone callers -->
+  <div id="qrModal" class="modal" hidden>
+    <div class="modal-card">
+      <h2>Call from a phone</h2>
+      <p class="muted">Scan with the caller's phone camera. The phone becomes the caller; this screen stays the agent console.</p>
+      <img id="qrImg" alt="QR code to join the call" />
+      <p class="code">Call code <b id="roomCode">------</b></p>
+      <p class="small"><a id="callerLink" href="#" target="_blank">Open caller in a new tab</a> (for testing on this computer)</p>
+      <p id="qrWarn" class="warnbox" hidden></p>
+      <p class="muted small"><span class="spinner"></span>Waiting for the caller to join…</p>
+      <button id="qrCancel" class="btn">Cancel</button>
+    </div>
+  </div>
+
   <main class="layout">
     <!-- Caller side -->
     <section class="phone-col">
@@ -51,6 +72,7 @@
           <span>📞 BWSSB Helpline 1916</span>
           <span id="callTimer">00:00</span>
         </div>
+        <div id="remoteBanner" class="remote-banner" hidden>📱 Caller is on their phone · live mirror</div>
         <div class="lang-row">
           <span class="muted small">Language</span>
           <span id="callerLangBadge" class="lang-badge">Auto-detect</span>
@@ -83,6 +105,12 @@
         </div>
       </div>
 
+      <div id="copilot" class="copilot">
+        <span class="cp-tag">✦ Copilot</span>
+        <span id="cpText" class="cp-text">Start a call. I'll suggest the next question and flag urgent cases.</span>
+        <button id="cpAction" class="btn sm" hidden></button>
+      </div>
+
       <div class="console-body">
         <div class="transcript-col">
           <div id="transcript" class="transcript">
@@ -100,6 +128,7 @@
         <aside class="form-col">
           <div class="form-head">
             <h3>Complaint</h3>
+            <span id="urgency" class="pill urgent" hidden></span>
             <span id="formState" class="pill">Draft</span>
           </div>
           <label class="ctl full">Caller language (override)

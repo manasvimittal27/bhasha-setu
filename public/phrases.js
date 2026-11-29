@@ -23,6 +23,7 @@ const ISSUE_LABELS = {
   "Other": { "hi-IN": "अन्य समस्या", "kn-IN": "ಇತರೆ ಸಮಸ್ಯೆ", "od-IN": "ଅନ୍ୟ ସମସ୍ୟା" },
 };
 
+const GREETING_SPOKEN = "Namaskara. Namaste. You can speak in any language.";
 const GREETING_LINES = [
   "ನಮಸ್ಕಾರ. ನೀವು ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಬಹುದು.",
   "नमस्कार। आप किसी भी भाषा में बोल सकते हैं।",
@@ -89,6 +90,11 @@ const SUMMARY = {
 
 // Agent quick replies. label = what the agent sees, text = what is sent.
 const CHIPS = [
+  { id: "problem", label: "Ask the problem", text: {
+    "en-IN": "Please tell me your problem.",
+    "hi-IN": "कृपया अपनी समस्या बताइए।",
+    "kn-IN": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸಮಸ್ಯೆ ತಿಳಿಸಿ.",
+    "od-IN": "ଦୟାକରି ଆପଣଙ୍କ ସମସ୍ୟା କୁହନ୍ତୁ।" } },
   { id: "address", label: "Ask name & address", text: {
     "en-IN": "Please tell your name and address.",
     "hi-IN": "कृपया अपना नाम और पता बताइए।",
