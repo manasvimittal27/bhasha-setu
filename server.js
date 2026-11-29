@@ -244,6 +244,12 @@ app.post("/api/extract", limiter, async (req, res) => {
     const parsed = JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1));
     const fields = { ...rules, ...(parsed.fields || {}) };
     if (fields.issue && !ISSUES.includes(fields.issue.value)) fields.issue.value = "Other";
+    // Never accept a number the caller did not actually say.
+    const said = toAsciiDigits(`${original} ${english}`).replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+    for (const k of ["phone", "consumer"]) {
+      const v = fields[k] && String(fields[k].value || "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+      if (fields[k] && (!v || !said.includes(v.slice(-6)))) delete fields[k];
+    }
     if (fields.phone) {
       const d = String(fields.phone.value).replace(/\D/g, "").slice(-10);
       if (d.length === 10) fields.phone.value = d;
