@@ -160,7 +160,8 @@ app.post("/api/extract", async (req, res) => {
       "Fields allowed: name, phone, consumer, area, issue, since. Include a field only if the caller actually said it. " +
       "value: English/Latin script (transliterate names and places, never translate them). native: the same value in the caller's own script. " +
       "quote: the exact words from the original utterance. phone: 10 digits only. issue must be one of: " + ISSUES.join(", ") + ". " +
-      "Set unclear=true if the utterance is garbled or meaningless. Set confident=false if you are guessing. Never invent numbers.";
+      "Set unclear=true ONLY if the words themselves are garbled, cut off or meaningless. A clear sentence that is off-topic, a greeting or a question (e.g. 'Hello, can you hear me?') is NOT unclear: return unclear=false with no fields. " +
+      "Set confident=false if you are guessing. Never invent numbers.";
     const user = `Caller language: ${language}\nOriginal: ${original}\nEnglish translation: ${english}`;
     const out = await sarvam("/v1/chat/completions", {
       method: "POST",
