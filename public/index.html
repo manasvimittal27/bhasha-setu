@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bhasha Setu · Live voice translator for helpline calls</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%99%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">भा</div>
+      <div>
+        <h1>Bhasha Setu</h1>
+        <p>Live voice translator for helpline calls</p>
+      </div>
+    </div>
+    <span id="modeBadge" class="badge">Checking…</span>
+    <div class="controls">
+      <label class="ctl" id="scenarioWrap">Demo call
+        <select id="scenario"></select>
+      </label>
+      <label class="ctl">Agent language
+        <select id="agentLang">
+          <option value="kn-IN">Kannada</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="en-IN">English</option>
+        </select>
+      </label>
+      <details class="simulate" id="simMenu">
+        <summary>Simulate ▾</summary>
+        <div class="sim-list">
+          <button data-sim="noise">Noisy line (next caller turn)</button>
+          <button data-sim="unclear">Unclear speech (next caller turn)</button>
+          <button data-sim="silence">Caller goes silent</button>
+          <button data-sim="apiFail">API failure (next request)</button>
+        </div>
+      </details>
+      <button id="startBtn" class="btn primary">Start call</button>
+      <button id="endBtn" class="btn danger" disabled>End call</button>
+    </div>
+  </header>
+  <div id="toast" class="toast" hidden></div>
+
+  <main class="layout">
+    <!-- Caller side -->
+    <section class="phone-col">
+      <div class="phone">
+        <div class="phone-top">
+          <span>📞 BWSSB Helpline 1916</span>
+          <span id="callTimer">00:00</span>
+        </div>
+        <div class="lang-row">
+          <span class="muted small">Language</span>
+          <span id="callerLangBadge" class="lang-badge">Auto-detect</span>
+        </div>
+        <div id="callerLangChips" class="lang-chips" aria-label="Tap to choose your language"></div>
+        <div id="callerFeed" class="feed" aria-live="polite">
+          <p class="empty">Press <b>Start call</b> to begin.</p>
+        </div>
+        <div class="meter" title="Microphone level"><div id="callerMeter"></div></div>
+        <button id="callerSpeak" class="speak" disabled>
+          <span class="mic">🎙</span><span id="callerSpeakLabel">Hold to speak</span>
+        </button>
+        <p id="callerHint" class="hint">Speak in any language</p>
+      </div>
+    </section>
+
+    <!-- Agent side -->
+    <section class="console">
+      <div class="console-head">
+        <div>
+          <h2>Agent console</h2>
+          <p id="agentStatus" class="status">Idle</p>
+        </div>
+        <div class="head-right">
+          <div class="noise">
+            <span class="small muted">Line noise</span>
+            <div class="meter small-meter"><div id="noiseMeter"></div></div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="headset" checked /> Hear translation in headset</label>
+        </div>
+      </div>
+
+      <div class="console-body">
+        <div class="transcript-col">
+          <div id="transcript" class="transcript">
+            <p class="empty">The live transcript appears here. Tap any caller line to ask again.</p>
+          </div>
+          <div class="reply-bar">
+            <div id="chips" class="chips"></div>
+            <div class="reply-actions">
+              <button id="yesNoBtn" class="btn ghost" hidden>Yes/No mode</button>
+              <button id="agentSpeak" class="btn speak-sm" disabled>🎙 Hold to reply</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="form-col">
+          <div class="form-head">
+            <h3>Complaint</h3>
+            <span id="formState" class="pill">Draft</span>
+          </div>
+          <label class="ctl full">Caller language (override)
+            <select id="callerLangOverride"></select>
+          </label>
+          <div id="fields" class="fields"></div>
+          <div class="form-actions">
+            <button id="readBackBtn" class="btn" disabled>Read back &amp; confirm</button>
+            <button id="markConfirmedBtn" class="btn ghost" disabled title="Use if the caller clearly said yes">Caller said yes</button>
+            <button id="saveBtn" class="btn primary" disabled>Save complaint</button>
+          </div>
+          <div id="summary" class="summary" hidden></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="phrases.js"></script>
+  <script src="scenarios.js"></script>
+  <script src="recorder.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

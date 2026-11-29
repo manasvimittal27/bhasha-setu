@@ -1,0 +1,17 @@
+{
+  "name": "bhasha-setu",
+  "version": "1.0.0",
+  "description": "Live voice translator for Indian helpline calls (voice-first prototype)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.22.3",
+    "multer": "^2.5.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
